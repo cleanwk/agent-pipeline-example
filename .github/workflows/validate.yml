@@ -1,0 +1,25 @@
+name: Validate package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: package
+      - uses: actions/checkout@v4
+        with:
+          repository: cleanwk/agent-pipeline
+          path: host
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Validate Agent Pipeline package
+        working-directory: host
+        run: cargo run -p agent-pipeline-core --example validate-package -- ../package

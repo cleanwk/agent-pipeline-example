@@ -1,0 +1,24 @@
+protocol: agent-pipeline.dev/scenarios/v1alpha1
+scenarios:
+  - name: happy-path
+    decisions: { review: approved }
+    expect:
+      completed: [grill, ticket, spec, implement, review, deploy, smoke]
+      deliverySlots: [discovery, design, implementation, release]
+  - name: review-feedback-creates-new-attempt
+    decisions:
+      review:
+        - { outcome: changes_requested, reason: 补齐幂等校验 }
+        - { outcome: approved }
+    expect:
+      attempts: { implement: 2, review: 2 }
+      artifacts: [review-report]
+  - name: feedback-loop-exhausted
+    decisions:
+      review:
+        - { outcome: changes_requested, reason: one }
+        - { outcome: changes_requested, reason: two }
+        - { outcome: changes_requested, reason: three }
+    expect:
+      status: attention
+      reason: loop_exhausted
