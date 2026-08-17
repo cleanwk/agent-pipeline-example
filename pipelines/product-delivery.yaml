@@ -18,6 +18,7 @@ nodes:
     type: agent
     title: Grill
     prompt: ../prompts/grill.md
+    skills: [grill-with-docs]
     capabilities: [artifact.publish, activity.publish]
     outputs:
       grill-record: { schema: ../schemas/markdown-artifact.json, required: true }
@@ -25,6 +26,9 @@ nodes:
     type: action
     title: Ticket
     action: ticket.create
+    skills: [to-ticket]
+    mcp:
+      - { name: Requirement Hub, transport: http, tools: [ticket.create, ticket.link], permission: write }
     capabilities: [ticket.write]
     outputs:
       ticket-reference: { schema: ../schemas/reference-artifact.json, required: true }
@@ -32,6 +36,9 @@ nodes:
     type: agent
     title: Spec
     prompt: ../prompts/spec.md
+    skills: [to-spec]
+    mcp:
+      - { name: Code Search, transport: stdio, tools: [search, symbols], permission: read }
     capabilities: [workspace.read, artifact.publish, activity.publish]
     outputs:
       technical-spec: { schema: ../schemas/markdown-artifact.json, required: true }
@@ -39,6 +46,9 @@ nodes:
     type: agent
     title: Implement
     prompt: ../prompts/implement.md
+    skills: [implement, tdd]
+    mcp:
+      - { name: Code Search, transport: stdio, tools: [search, symbols], permission: read }
     sandbox:
       worktree: optional
     capabilities: [workspace.read, workspace.write, process.git, process.test, artifact.publish, activity.publish]
@@ -49,6 +59,7 @@ nodes:
     type: gate
     title: Review
     prompt: ../prompts/review.md
+    skills: [code-review]
     decisionSchema:
       outcomes: [approved, changes_requested]
       reasonRequired: true
@@ -58,6 +69,12 @@ nodes:
     type: action
     title: Deploy
     action: environment.deploy
+    skills: [deploy]
+    mcp:
+      - name: OCM Test Environment
+        transport: http
+        tools: [environment.inspect, deployment.create, deployment.status]
+        permission: deploy
     capabilities: [environment.deploy]
     approval: high-risk
     outputs:
@@ -66,6 +83,9 @@ nodes:
     type: agent
     title: Smoke Test
     prompt: ../prompts/smoke.md
+    skills: [smoke-test]
+    mcp:
+      - { name: OCM Test Environment, transport: http, tools: [environment.read, logs.query], permission: read }
     capabilities: [environment.read, process.test, artifact.publish, activity.publish]
     outputs:
       smoke-report: { schema: ../schemas/test-report-artifact.json, required: true }
